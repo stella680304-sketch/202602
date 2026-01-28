@@ -9,6 +9,7 @@
             --bg-color: #f4ece1; 
             --accent-red: #c0392b;
             --text-brown: #5d4037;
+            --gov-blue: #005596; /* 加入公部門常用的穩重藍 */
         }
 
         body {
@@ -22,9 +23,23 @@
             color: var(--text-brown);
         }
 
+        /* 左上角標章與電話 */
+        .gov-info {
+            position: absolute;
+            top: 15px;
+            left: 20px;
+            text-align: left;
+            font-size: 0.85em;
+            color: var(--text-brown);
+            line-height: 1.5;
+            border-left: 3px solid var(--accent-red);
+            padding-left: 10px;
+            z-index: 100;
+        }
+
         header {
             text-align: center;
-            padding: 40px 20px;
+            padding: 80px 20px 40px 20px; /* 增加上方內距避免擋到 gov-info */
         }
 
         h1 { color: var(--accent-red); font-size: 2.2em; margin-bottom: 10px; }
@@ -41,7 +56,7 @@
 
         .card {
             perspective: 1000px;
-            height: 350px; /* 調整高度以容納圖片在下方 */
+            height: 350px;
             cursor: pointer;
         }
 
@@ -55,115 +70,3 @@
             box-shadow: 0 4px 10px rgba(0,0,0,0.1);
             border-radius: 12px;
         }
-
-        .card.flipped .card-inner { transform: rotateY(180deg); }
-
-        .card-front, .card-back {
-            position: absolute;
-            width: 100%;
-            height: 100%;
-            backface-visibility: hidden;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            border-radius: 12px;
-            border: 2px solid #8d6e63;
-            padding: 20px;
-            box-sizing: border-box;
-        }
-
-        /* 正面：紅色蓋子 */
-        .card-front { background-color: var(--accent-red); color: #fff; }
-        .card-front .dish-name { font-size: 1.8em; font-weight: bold; margin-bottom: 5px; }
-        .card-front .hint { font-size: 0.9em; opacity: 0.9; margin-bottom: 15px; border-bottom: 1px solid rgba(255,255,255,0.3); padding-bottom: 5px; }
-        
-        /* 圖片放置在「點擊開蓋」下面 */
-        .dish-img {
-            width: 150px;
-            height: 110px;
-            object-fit: cover;
-            border-radius: 8px;
-            border: 2px solid #fff;
-            background: rgba(255,255,255,0.1); 
-        }
-
-        /* 反面：職位內容 */
-        .card-back { background-color: #ffffff; transform: rotateY(180deg); }
-        .job-title {
-            color: var(--accent-red);
-            font-size: 1.3em;
-            font-weight: bold;
-            margin-bottom: 10px;
-            border-bottom: 2px solid #eee;
-            width: 100%;
-            padding-bottom: 5px;
-        }
-        .trait { font-size: 0.95em; font-weight: bold; color: #8d6e63; margin-bottom: 12px; line-height: 1.4; }
-        .description { font-size: 0.9em; line-height: 1.6; text-align: justify; }
-
-        footer { margin: 40px 0; }
-        .reset-btn {
-            background: var(--text-brown); color: white; border: none;
-            padding: 12px 30px; border-radius: 25px; cursor: pointer; font-size: 1em;
-        }
-        .reset-btn:hover { background: var(--accent-red); }
-    </style>
-</head>
-<body>
-
-<header>
-    <h1>🏮 職場開運年菜：基層出頭天</h1>
-    <p class="subtitle">選一道你喜歡的年菜「味」，翻開屬於你的好「位」！</p>
-</header>
-
-<div class="grid-container" id="gameGrid"></div>
-
-<footer>
-    <button class="reset-btn" onclick="resetGame()">重新蓋上年菜</button>
-</footer>
-
-<script>
-    const data = [
-        { dish: "東坡肉", img: "pork.jpg", trait: "火候穩定：需要長時間守著鍋爐，維持恆溫。", job: "【機台操作工】", desc: "維持產線穩定，守著設備確保產出，您是工廠運轉最穩定的火力核心。" },
-        { dish: "金元寶", img: "dumpling.jpg", trait: "封口精美：重複性高但需要精準，確保不漏。", job: "【包裝作業員】", desc: "負責產品最後的完整，眼快手準，把好運與品質通通包進去。" },
-        { dish: "什錦菜", img: "veggie.jpg", trait: "備料瑣碎：要把各種菜切絲、分類，細小且繁雜。", job: "【行政助理/倉管員】", desc: "處理瑣碎文件與零散庫存，細心把關雜項，是團隊最強的後勤支援。" },
-        { dish: "發糕", img: "cake.jpg", trait: "結構紮實：靠體力支撐，越發越紮實。", job: "【物流/搬運人員】", desc: "體力與速度的結合，支撐起物流行業的爆發力，每一份勞動都換來實實在在的收穫。" },
-        { dish: "湯圓", img: "soup.jpg", trait: "圓潤滑溜：應對各種突發狀況要圓融。", job: "【餐飲服務員】", desc: "站在第一線面對各種客人，圓滿處理各種要求，讓服務充滿溫暖的團圓味。" },
-        { dish: "紅燒獅子頭", img: "meatball.jpg", trait: "紮實飽滿：需要用手勁反覆摔打才有彈性。", job: "【保全/安檢人員】", desc: "經得起環境磨練，守衛安全，給人踏實的信任感，是社區最穩重的靠山。" },
-        { dish: "長年菜", img: "mustard.jpg", trait: "苦後回甘：起步辛苦但穩定長久。", job: "【清潔/環務人員】", desc: "處理最辛苦的環境清潔，換來清爽回甘的空間，穩定踏實是生活的長久保障。" },
-        { dish: "清蒸魚", img: "fish.jpg", trait: "講求鮮度：必須掌握剛出爐的黃金時間。", job: "【外送員/派遣人員】", desc: "與時間賽跑，確保每一份託付都能及時抵達。靈活準時，為自己換來年年有餘。" }
-    ];
-
-    function createCards() {
-        const grid = document.getElementById('gameGrid');
-        data.forEach(item => {
-            const card = document.createElement('div');
-            card.className = 'card';
-            card.onclick = function() { this.classList.toggle('flipped'); };
-            card.innerHTML = `
-                <div class="card-inner">
-                    <div class="card-front">
-                        <div class="dish-name">${item.dish}</div>
-                        <div class="hint">點擊開蓋</div>
-                        <img src="${item.img}" alt="${item.dish}" class="dish-img">
-                    </div>
-                    <div class="card-back">
-                        <div class="job-title">${item.job}</div>
-                        <div class="trait">${item.trait}</div>
-                        <div class="description">${item.desc}</div>
-                    </div>
-                </div>
-            `;
-            grid.appendChild(card);
-        });
-    }
-
-    function resetGame() {
-        document.querySelectorAll('.card').forEach(c => c.classList.remove('flipped'));
-    }
-
-    window.onload = createCards;
-</script>
-</body>
-</html>
